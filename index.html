@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Max - Your Eye Care Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- ============================================================
+         ELEVENLABS WIDGET SCRIPT
+         This loads the ElevenLabs conversational AI widget.
+         You do NOT need to change this line.
+         ============================================================ -->
+    <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-bg: #F8FAFB;
+            --color-surface: #FFFFFF;
+            --color-primary: #1A6B5A;
+            --color-primary-light: #E8F5F0;
+            --color-primary-dark: #0E4D3F;
+            --color-text: #2D3748;
+            --color-text-muted: #718096;
+            --color-accent: #D4A853;
+            --color-border: #E2E8F0;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'DM Sans', -apple-system, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: var(--color-text);
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== TOP BAR ===== */
+        .top-bar {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--color-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: white;
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-primary-dark);
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            font-weight: 400;
+            margin-top: 1px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--color-primary-light);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--color-primary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        /* Subtle background pattern */
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(26, 107, 90, 0.03) 0%, transparent 60%),
+                radial-gradient(circle at 80% 70%, rgba(212, 168, 83, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-section {
+            text-align: center;
+            max-width: 580px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* The animated orb */
+        .orb-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 28px;
+            position: relative;
+        }
+
+        .orb {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #2A9D8F 50%, var(--color-accent) 100%);
+            box-shadow:
+                0 8px 32px rgba(26, 107, 90, 0.25),
+                0 0 0 1px rgba(26, 107, 90, 0.1);
+            animation: orbFloat 4s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .orb svg {
+            width: 44px;
+            height: 44px;
+            fill: white;
+            opacity: 0.9;
+        }
+
+        .orb-ring {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(26, 107, 90, 0.15);
+            animation: orbRing 4s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes orbRing {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.06); opacity: 0.2; }
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--color-primary-dark);
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.05rem;
+            color: var(--color-text-muted);
+            line-height: 1.6;
+            margin-bottom: 32px;
+            max-width: 460px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* CTA Button - launches the widget */
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 16px 36px;
+            border-radius: 14px;
+            font-family: var(--font-body);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px rgba(26, 107, 90, 0.3);
+            letter-spacing: 0.01em;
+        }
+
+        .cta-button:hover {
+            background: var(--color-primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(26, 107, 90, 0.35);
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+        }
+
+        .cta-button svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        /* Info cards below CTA */
+        .info-row {
+            display: flex;
+            gap: 16px;
+            margin-top: 36px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .info-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .info-card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--color-primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info-card-icon svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--color-primary);
+        }
+
+        /* ===== BOTTOM BAR ===== */
+        .bottom-bar {
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            padding: 12px 24px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            flex-shrink: 0;
+        }
+
+        .bottom-bar a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        /* ===== ELEVENLABS WIDGET OVERRIDE =====
+           The widget appears as a floating button in the corner.
+           These styles ensure it looks integrated. */
+        elevenlabs-convai {
+            /* The widget positions itself. We leave it as-is. */
+        }
+
+        /* ===== TABLET / MOBILE RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 12px 16px;
+            }
+            .brand-name {
+                font-size: 1.1rem;
+            }
+            .main-content {
+                padding: 20px 16px;
+            }
+            .orb-container {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 20px;
+            }
+            .hero-title {
+                font-size: 1.6rem;
+            }
+            .hero-subtitle {
+                font-size: 0.95rem;
+            }
+            .info-row {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 1.4rem;
+            }
+            .cta-button {
+                padding: 14px 28px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* ===== INSTRUCTIONS OVERLAY (remove in production) ===== */
+        .setup-banner {
+            background: #FFF3CD;
+            border-bottom: 1px solid #FFE082;
+            padding: 10px 24px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: #856404;
+            flex-shrink: 0;
+        }
+        .setup-banner strong {
+            font-weight: 600;
+        }
+        .setup-banner code {
+            background: rgba(0,0,0,0.06);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 0.78rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Agent ID is configured. Ready for deployment. -->
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="top-bar">
+        <div class="brand">
+            <div class="brand-icon">
+                <!-- Eye icon -->
+                <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </div>
+            <div>
+                <div class="brand-name">Max</div>
+                <div class="brand-sub">Your Eye Care Assistant</div>
+            </div>
+        </div>
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            Ready to help
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+        <div class="hero-section">
+            <!-- Animated orb -->
+            <div class="orb-container">
+                <div class="orb-ring"></div>
+                <div class="orb">
+                    <!-- Microphone icon -->
+                    <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                </div>
+            </div>
+
+            <h1 class="hero-title">Hi, I'm Max</h1>
+            <p class="hero-subtitle">
+                Your doctor asked me to stay with you in case you have any questions.
+                Tap the button below to start talking with me — I'm here to help.
+            </p>
+
+            <button class="cta-button" onclick="document.querySelector('elevenlabs-convai')?.shadowRoot?.querySelector('button')?.click()">
+                <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                Tap to Talk with Max
+            </button>
+
+            <div class="info-row">
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <!-- Shield icon -->
+                        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                    </div>
+                    <span>Private &amp; secure</span>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <!-- Clock icon -->
+                        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    </div>
+                    <span>Take your time</span>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon">
+                        <!-- Heart icon -->
+                        <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    </div>
+                    <span>Here to help</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===== BOTTOM BAR ===== -->
+    <footer class="bottom-bar">
+        This assistant provides general educational information and does not replace medical advice from your doctor.
+    </footer>
+
+    <!-- ============================================================
+         ELEVENLABS CONVERSATIONAL AI WIDGET
+         
+         HOW TO SET UP:
+         1. Go to your ElevenLabs dashboard → Conversational AI → Your Agent
+         2. Click the "Widget" tab
+         3. Find your Agent ID (it looks like: abc123def456)
+         4. Replace YOUR_AGENT_ID_HERE below with your actual Agent ID
+         5. Delete the yellow setup banner at the top of this file
+         6. Done! The widget will appear as a floating button.
+         
+         IMPORTANT: In your ElevenLabs agent settings, make sure:
+         - Authentication is set to "Public" (no API key required)
+         - The Allowlist includes your website domain (or is empty for testing)
+         ============================================================ -->
+    <elevenlabs-convai agent-id="agent_4301kjrpsw4bfvsam47k6z0epjp2"></elevenlabs-convai>
+
+</body>
+</html>
